@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>Loading...</title>
+    <style>
+        html,
+        body {
+          margin: 0;
+          padding: 0;
+          height: 100%;
+          overflow: hidden;
+          font-family: Arial, sans-serif;
+        }
+        /* Loading screen overlay */
+        #loadingScreen {
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: #fff;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          z-index: 2;
+        }
+        .loader {
+          font-size: 48px;
+          font-weight: bold;
+          letter-spacing: 2px;
+          color: #a00f0f;
+          animation: smokeOut 1s ease-in-out infinite alternate;
+          text-shadow: 0 0 1px white;
+        }
+        .loader:before {
+          content: "Loading";
+        }
+        @keyframes smokeOut {
+          100% {
+            opacity: 0.08;
+            filter: blur(5px);
+            letter-spacing: 4px;
+          }
+        }
+        #networkError {
+          margin-top: 20px;
+          color: #a00f0f;
+          display: none;
+          font-size: 12px;
+          padding-left: 10px;
+          padding-right: 10px;
+        }
+        /* The iframe covers the whole screen once visible */
+        #contentFrame {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          border: none;
+          display: none;
+        }
+    </style>
+</head>
+<body>
+<!-- Loading Screen -->
+<div id="loadingScreen">
+    <div class="loader"></div>
+    <div>Please wait...</div>
+    <div id="networkError">
+        <!-- This text will be replaced dynamically -->
+    </div>
+</div>
+
+<!-- Remote Content loaded inside an iframe -->
+<iframe
+        id="contentFrame"
+        src="https://tuledata-83686.web.app/"
+></iframe>
+
+<script>
+    // Define your custom network error message
+    var customErrorMessage =
+      "Oops! It seems your connection is slow. Please check your network settings or try again later.";
+
+    // Set a timeout to show the network error message if the iframe takes too long to load.
+    var networkTimeout = setTimeout(function () {
+      var errorElement = document.getElementById("networkError");
+      errorElement.textContent = customErrorMessage; // Set your custom text here.
+      errorElement.style.display = "block";
+    }, 5000); // 5 seconds
+
+    // When the iframe loads successfully, clear the timer and swap the views.
+    document
+      .getElementById("contentFrame")
+      .addEventListener("load", function () {
+        clearTimeout(networkTimeout);
+        document.getElementById("loadingScreen").style.display = "none";
+        document.getElementById("contentFrame").style.display = "block";
+      });
+
+    // Bridge between Android and React (iframe)
+    function sendMessageToReact(message) {
+      const iframe = document.getElementById('contentFrame');
+      iframe.contentWindow.postMessage(message, '*'); // Send message to iframe
+    }
+
+    // Listen for messages from React (iframe)
+    window.addEventListener('message', (event) => {
+         document.getElementById("contentFrame").contentWindow.postMessage(event.data, "*");
+    });
+</script>
+</body>
+</html>
